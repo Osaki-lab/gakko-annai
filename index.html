@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学校の案内係</title>
+<meta name="description" content="職員ハンドブックから答えを探し、必ず根拠のページを示す案内係（架空校のデモ）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#23262b; --sub:#666c75; --line:#e2ded5;
+  --accent:#2f6b5a; --accent-soft:#e4efe9; --warn:#9a5b12; --warn-soft:#fbf0de;
+  --mark:#fff1a8; --none:#8a3b3b; --none-soft:#f8e6e6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191b1e; --card:#23262b; --ink:#e9e7e2; --sub:#a3a8b0; --line:#373b42;
+    --accent:#7cc3ab; --accent-soft:#22352f; --warn:#e2b26b; --warn-soft:#3a2f1e;
+    --mark:#5a4d12; --none:#e59a9a; --none-soft:#3a2424;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+header h1{font-size:1.6rem;margin:0}
+header p{margin:4px 0 0;color:var(--sub);font-size:.92rem}
+.demo{display:inline-block;font-size:.75rem;background:var(--warn-soft);color:var(--warn);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin:22px 0 14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:99px;font:inherit;font-size:.9rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+form{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+form button{font:inherit;font-weight:700;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--card);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips button{font:inherit;font-size:.82rem;border:1px dashed var(--line);background:transparent;color:var(--sub);padding:3px 10px;border-radius:99px;cursor:pointer}
+.chips button:hover{color:var(--accent);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.b-ok{background:var(--accent-soft);color:var(--accent)}
+.b-maybe{background:var(--warn-soft);color:var(--warn)}
+.b-none{background:var(--none-soft);color:var(--none)}
+.answer{font-size:1.12rem;font-weight:500;margin:10px 0 4px}
+.src{margin-top:12px;border-left:4px solid var(--accent);background:var(--bg);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.92rem}
+.src .where{font-size:.8rem;color:var(--sub);margin-bottom:4px}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+.owner{font-size:.85rem;color:var(--sub);margin-top:8px}
+.others{margin-top:14px;font-size:.88rem;color:var(--sub)}
+.others button{font:inherit;font-size:.88rem;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0 4px}
+.why{font-size:.82rem;color:var(--sub);margin-top:10px}
+.toc h3{font-size:1rem;margin:18px 0 6px;color:var(--accent)}
+.toc details{border-bottom:1px solid var(--line);padding:6px 0}
+.toc summary{cursor:pointer}
+.toc .src{margin-top:6px}
+.log li{margin:4px 0}
+.muted{color:var(--sub);font-size:.88rem}
+.small-btn{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--card);color:var(--sub);padding:3px 10px;border-radius:8px;cursor:pointer}
+footer{margin-top:36px;font-size:.8rem;color:var(--sub)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>学校の案内係<span class="demo">デモ・架空校</span></h1>
+    <p id="schoolLine"></p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="ask">質問する</button>
+    <button role="tab" aria-selected="false" data-tab="toc">きまりの一覧</button>
+    <button role="tab" aria-selected="false" data-tab="log">答えられなかった質問</button>
+  </div>
+
+  <section id="tab-ask">
+    <form id="f">
+      <input id="q" type="text" placeholder="例：プリントはどこで刷るの？" autocomplete="off" aria-label="質問">
+      <button>聞く</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div id="result"></div>
+  </section>
+
+  <section id="tab-toc" class="toc" hidden></section>
+
+  <section id="tab-log" hidden>
+    <div class="card">
+      <p style="margin-top:0">きまりに見つからなかった質問です。<strong>ハンドブックに書き足す候補</strong>になります。</p>
+      <ul class="log" id="logList"></ul>
+      <button class="small-btn" id="clearLog">一覧を消す</button>
+      <p class="muted">※この一覧は、このブラウザの中だけに残ります（どこにも送られません）。</p>
+    </div>
+  </section>
+
+  <footer>
+    このページは答えを「作り」ません。ハンドブックの中から探して、<strong>必ず根拠の文を見せます</strong>。見つからないときは「わかりません」と答えます。<br>
+    学校名・きまりはすべて架空です。入力した質問は外部に送信されません。
+  </footer>
+</div>
+
+<script src="rules.js"></script>
+<script>
+// ---------- 文字のそろえ ----------
+const norm = s => s.normalize("NFKC").toLowerCase()
+  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); // カタカナ→ひらがな
+
+// 質問によく出るが、意味の手がかりにならない言葉
+const FILLERS = ["どうすればいいですか","どうしたらいいですか","どうすればいい","どうしたらいい","どうすれば","どうしたら",
+  "ですか","ますか","でしょうか","かな","の？","？","?","教えて","おしえて","知りたい","について","とき","ときは","場合は",
+  "どこで","どこに","どこ","だれに","誰に","いつまで","いつ","何時","なに","何","は","が","を","に","で","の","と","も","って","、","。"," ","　"];
+const cleanQuery = q => { let s = norm(q); for (const f of FILLERS.map(norm)) s = s.split(f).join(" "); return s; };
+
+const grams = s => { const g = new Set(); s.split(/\s+/).forEach(w => { for (let i = 0; i < w.length - 1; i++) g.add(w.slice(i, i + 2)); }); return g; };
+
+// どのきまりにも出てきそうな、ありふれた手がかり語（弱く数える）
+const GENERIC = new Set(["電話","連絡","休む","休み","朝","保護者","保護者から","時間","何時","体調","生徒","授業","家で","変更"].map(norm));
+
+// 前処理：きまりごとの検索用テキスト
+const INDEX = RULES.map(r => ({ r, text: norm(r.title + " " + r.answer + " " + r.source), kw: r.keywords.map(norm) }));
+
+function search(q){
+  const nq = norm(q), cq = cleanQuery(q), qg = grams(cq);
+  return INDEX.map(({ r, text, kw }) => {
+    let score = 0; const hits = [];
+    // 1) 決めておいた手がかり語が質問に入っているか（強い手がかり）
+    kw.forEach((k, i) => { if (nq.includes(k)) { score += GENERIC.has(k) ? 1 : 3 + Math.min(k.length, 4) * 0.5; hits.push(r.keywords[i]); } });
+    // 2) 質問の2文字のかたまりが、本文にどれだけ出てくるか（弱い手がかり）
+    if (qg.size){ let m = 0; qg.forEach(g => { if (text.includes(g)) m++; }); score += (m / qg.size) * 3; }
+    return { r, score, hits };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+}
+
+// ---------- 画面 ----------
+const $ = id => document.getElementById(id);
+$("schoolLine").textContent = `${SCHOOL.name}｜根拠：${SCHOOL.handbook}（全${RULES.length}項目）`;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+function highlight(text, words){
+  let h = esc(text);
+  [...new Set(words)].filter(w => w.length >= 2).sort((a,b)=>b.length-a.length)
+    .forEach(w => { h = h.split(esc(w)).join(`\u0000${esc(w)}\u0001`); });
+  return h.replace(/\u0000/g, "<mark>").replace(/\u0001/g, "</mark>");
+}
+const srcBlock = (r, words=[]) => `
+  <div class="src"><div class="where">根拠：${esc(SCHOOL.handbook)}　${esc(r.chapter)}　${r.id}「${esc(r.title)}」</div>${highlight(r.source, words)}</div>
+  <div class="owner">担当：${esc(r.owner)}</div>`;
+
+function show(q){
+  q = q.trim(); if (!q) return;
+  const res = search(q), top = res[0];
+  const out = $("result");
+  if (!top || top.score < 2.5){
+    addLog(q);
+    out.innerHTML = `<div class="card"><span class="badge b-none">きまりに見つかりません</span>
+      <p class="answer">ハンドブックには、この質問の答えが書かれていないようです。</p>
+      <p>推測では答えません。<strong>教頭</strong>か、関係しそうな係に直接たずねてください。</p>
+      <p class="muted">この質問は「答えられなかった質問」に記録しました（ハンドブックに書き足す候補になります）。</p></div>`;
+    return;
+  }
+  const sure = top.score >= 4.5 && (!res[1] || top.score - res[1].score >= 1);
+  const words = [...top.hits, ...cleanQuery(q).split(/\s+/).filter(w => w.length >= 2)];
+  const others = res.slice(1, 4).filter(x => x.score >= 2.5);
+  out.innerHTML = `<div class="card">
+    <span class="badge ${sure ? "b-ok" : "b-maybe"}">${sure ? "ハンドブックに書いてあります" : "近いきまりがあります（念のため根拠を確認）"}</span>
+    <p class="answer">${esc(top.r.answer)}</p>
+    ${srcBlock(top.r, words)}
+    ${others.length ? `<div class="others">ほかに関係しそうなきまり：${others.map(x => `<button data-id="${x.r.id}">${x.r.id} ${esc(x.r.title)}</button>`).join("")}</div>` : ""}
+    <div class="why">見つけた手がかり：${top.hits.length ? top.hits.map(esc).join("・") : "言葉の一部が一致"}</div>
+  </div>`;
+  out.querySelectorAll(".others button").forEach(b => b.onclick = () => showRule(b.dataset.id));
+}
+function showRule(id){
+  const r = RULES.find(x => x.id === id);
+  $("result").innerHTML = `<div class="card"><span class="badge b-ok">${esc(r.id)} ${esc(r.title)}</span><p class="answer">${esc(r.answer)}</p>${srcBlock(r)}</div>`;
+}
+
+$("f").onsubmit = e => { e.preventDefault(); show($("q").value); };
+["プリントはどこで刷るの？","急に休むときの連絡は？","生徒がけがをしたら？","保護者から苦情の電話が来た","授業で生成AIを使っていい？","職員旅行はいつ？"]
+  .forEach(t => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { $("q").value = t; show(t); }; $("chips").append(b); });
+
+// 一覧
+const toc = $("tab-toc"); let ch = "";
+RULES.forEach(r => {
+  if (r.chapter !== ch){ ch = r.chapter; toc.insertAdjacentHTML("beforeend", `<h3>${esc(ch)}</h3>`); }
+  toc.insertAdjacentHTML("beforeend", `<details><summary>${r.id}　${esc(r.title)}</summary><p class="answer" style="font-size:1rem">${esc(r.answer)}</p>${srcBlock(r)}</details>`);
+});
+
+// 答えられなかった質問（このブラウザの中だけ）
+const LOG_KEY = "annai-unanswered";
+const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; } };
+const writeLog = a => { try { localStorage.setItem(LOG_KEY, JSON.stringify(a)); } catch {} };
+function addLog(q){ const a = readLog(); a.unshift({ q, t: new Date().toLocaleString("ja-JP") }); writeLog(a.slice(0, 50)); renderLog(); }
+function renderLog(){ const a = readLog(); $("logList").innerHTML = a.length ? a.map(x => `<li>${esc(x.q)} <span class="muted">（${esc(x.t)}）</span></li>`).join("") : `<li class="muted">まだありません</li>`; }
+$("clearLog").onclick = () => { writeLog([]); renderLog(); };
+renderLog();
+
+// タブ
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["ask","toc","log"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === "log") renderLog();
+});
+</script>
+</body>
+</html>
