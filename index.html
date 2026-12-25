@@ -191,7 +191,7 @@ RULES.forEach(r => {
 
 // 答えられなかった質問（このブラウザの中だけ）
 const LOG_KEY = "annai-unanswered";
-const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; } };
+const readLog = () => { try { const a = JSON.parse(localStorage.getItem(LOG_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
 const writeLog = a => { try { localStorage.setItem(LOG_KEY, JSON.stringify(a)); } catch {} };
 function addLog(q){ const a = readLog(); a.unshift({ q, t: new Date().toLocaleString("ja-JP") }); writeLog(a.slice(0, 50)); renderLog(); }
 function renderLog(){ const a = readLog(); $("logList").innerHTML = a.length ? a.map(x => `<li>${esc(x.q)} <span class="muted">（${esc(x.t)}）</span></li>`).join("") : `<li class="muted">まだありません</li>`; }
